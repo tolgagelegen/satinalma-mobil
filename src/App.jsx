@@ -1287,14 +1287,13 @@ function PriceAnalysisSection({ order, items }) {
       const supplierRows = row.suppliers.map((sup, j) => {
         const price = parseFloat(sup.unitPrice) || 0
         const total = price * qty
-        const isBest = j === bestIdx && total > 0
-        return `<tr style="${isBest ? 'background:#f0fff8;font-weight:700;' : ''}">
-          <td style="padding:7px 10px;border:1px solid #e5e7eb;${sup.alt?'padding-left:22px;color:#555':''}">${sup.alt ? '↳ ' : ''}${supName(row.suppliers,j)}${sup.alt ? ' <span style="font-size:9px;color:#7c3aed;border:1px solid #c4b5fd;border-radius:3px;padding:0 4px;margin-left:3px">ALTERNATİF</span>' : ''} ${isBest ? '<span style="background:#d1fae5;color:#065f46;padding:1px 6px;border-radius:3px;font-size:10px;margin-left:4px">EN UYGUN ✓</span>' : ''}</td>
+        return `<tr>
+          <td style="padding:7px 10px;border:1px solid #e5e7eb;${sup.alt?'padding-left:22px;color:#555':''}">${sup.alt ? '↳ ' : ''}${supName(row.suppliers,j)}${sup.alt ? ' <span style="font-size:9px;color:#7c3aed;border:1px solid #c4b5fd;border-radius:3px;padding:0 4px;margin-left:3px">ALTERNATİF</span>' : ''}</td>
           <td style="padding:7px 10px;border:1px solid #e5e7eb">${sup.brand || '—'}</td>
           <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:right">${price > 0 ? fmtN(price) + ' ₺' : '—'}</td>
           <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:center;color:#92400e;font-weight:600">${sup.vade||'Peşin'}</td>
           <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:center">${it.qty} ${it.unit}</td>
-          <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:right;${isBest?'color:#065f46':''}">${total > 0 ? fmtN(total) + ' ₺' : '—'}</td>
+          <td style="padding:7px 10px;border:1px solid #e5e7eb;text-align:right">${total > 0 ? fmtN(total) + ' ₺' : '—'}</td>
         </tr>`
       }).join('')
       const bestTotal = bestIdx !== null ? (parseFloat(row.suppliers[bestIdx].unitPrice)||0)*qty : 0
@@ -1314,7 +1313,6 @@ function PriceAnalysisSection({ order, items }) {
             </tr></thead>
             <tbody>${supplierRows}</tbody>
           </table>
-          ${bestTotal > 0 ? `<div style="background:#f0fff8;border:1px solid #a7f3d0;border-radius:6px;padding:7px 12px;font-size:12px"><strong>En Uygun:</strong> ${supLabel(row.suppliers,bestIdx)} · ${fmtN(bestTotal)} ₺</div>` : ''}
           ${row.note ? `<div style="margin-top:6px;font-size:11px;color:#555"><strong>Not:</strong> ${row.note}</div>` : ''}
         </div>`
     }).join('')
@@ -1411,13 +1409,11 @@ ${gt>0?`<div style="border-top:2px solid #ff6b35;padding-top:14px;margin-top:4px
               <div style={{display:'flex',flexDirection:'column',gap:6,marginBottom:8}}>
                 {row.suppliers.map((sup,j)=>{
                   const total=(parseFloat(sup.unitPrice)||0)*qty
-                  const isBest=j===bestIdx && total>0
                   return (
-                    <div key={j} style={{background:isBest?'rgba(34,201,122,.07)':'var(--bg)',border:`1px solid ${isBest?'rgba(34,201,122,.3)':(sup.alt?'rgba(159,122,234,.35)':'var(--border)')}`,borderRadius:8,padding:'8px 10px',marginLeft:sup.alt?18:0,borderLeft:sup.alt?'3px solid #9f7aea':undefined}}>
+                    <div key={j} style={{background:'var(--bg)',border:`1px solid ${sup.alt?'rgba(159,122,234,.35)':'var(--border)'}`,borderRadius:8,padding:'8px 10px',marginLeft:sup.alt?18:0,borderLeft:sup.alt?'3px solid #9f7aea':undefined}}>
                       {sup.alt && <div style={{fontSize:10,color:'#9f7aea',fontWeight:700,marginBottom:4}}>↳ ALTERNATİF TEKLİF</div>}
                       <div style={{display:'flex',gap:6,marginBottom:5,alignItems:'center'}}>
                         <input value={sup.name} onChange={e=>upd(i,j,'name',e.target.value)} placeholder={`Tedarikçi ${j+1}`} style={{...inputStyle,flex:1}}/>
-                        {isBest && <span style={{fontSize:10,fontWeight:700,padding:'2px 7px',borderRadius:4,background:'rgba(34,201,122,.18)',color:'#22c97a',border:'1px solid rgba(34,201,122,.35)',whiteSpace:'nowrap'}}>En Uygun</span>}
                         {row.suppliers.length>1 && <button onClick={()=>delSup(i,j)} style={{background:'rgba(239,68,68,.1)',border:'1px solid rgba(239,68,68,.2)',color:'#ef4444',borderRadius:5,padding:'3px 7px',fontSize:11,cursor:'pointer',fontFamily:"'DM Sans',sans-serif",fontWeight:600}}>Sil</button>}
                       </div>
                       <div style={{display:'flex',gap:6,marginBottom:5,alignItems:'center'}}>
@@ -1437,7 +1433,7 @@ ${gt>0?`<div style="border-top:2px solid #ff6b35;padding-top:14px;margin-top:4px
                         </div>
                         <div style={{flex:1,textAlign:'right'}}>
                           <div style={{fontSize:10,color:'var(--text2)',marginBottom:2}}>Toplam</div>
-                          <div style={{fontSize:13,fontWeight:700,color:isBest?'#22c97a':'var(--text)',padding:'5px 0'}}>{total>0?`${fmt(total)} ₺`:'—'}</div>
+                          <div style={{fontSize:13,fontWeight:700,color:'var(--text)',padding:'5px 0'}}>{total>0?`${fmt(total)} ₺`:'—'}</div>
                         </div>
                       </div>
                     </div>
@@ -1448,16 +1444,6 @@ ${gt>0?`<div style="border-top:2px solid #ff6b35;padding-top:14px;margin-top:4px
               <button onClick={()=>addSup(i)} style={{width:'100%',padding:'7px',background:'transparent',border:'1.5px dashed rgba(255,107,53,.3)',borderRadius:7,color:'var(--accent)',fontSize:12,fontWeight:600,fontFamily:"'DM Sans',sans-serif",cursor:'pointer',marginBottom:8}}>
                 + Tedarikçi Ekle
               </button>
-
-              {bestIdx!==null && (
-                <div style={{background:'rgba(34,201,122,.08)',border:'1px solid rgba(34,201,122,.25)',borderRadius:8,padding:'8px 11px',marginBottom:8}}>
-                  <div style={{fontSize:10,color:'#22c97a',fontWeight:700,textTransform:'uppercase',letterSpacing:.8,marginBottom:3}}>✓ En Uygun Fiyat</div>
-                  <div style={{fontSize:13,fontWeight:700,color:'var(--text)'}}>{supLabel(row.suppliers,bestIdx)}</div>
-                  <div style={{fontSize:11,color:'var(--text2)',marginTop:2}}>
-                    {fmt((parseFloat(row.suppliers[bestIdx].unitPrice)||0)*qty)} ₺ &nbsp;·&nbsp; {fmt(row.suppliers[bestIdx].unitPrice)} ₺/{it.unit} &nbsp;·&nbsp; <span style={{color:'#f59e0b',fontWeight:600}}>{row.suppliers[bestIdx].vade||'Peşin'}</span>
-                  </div>
-                </div>
-              )}
 
               <div style={{fontSize:10,color:'var(--text2)',textTransform:'uppercase',letterSpacing:.8,fontWeight:600,marginBottom:4}}>Not</div>
               <textarea rows={2} value={row.note} onChange={e=>setNote(i,e.target.value)} placeholder="Nakliye dahil mi? Teslim süresi? Ödeme vadesi?" style={{resize:'vertical',fontSize:12}}/>
